@@ -1,0 +1,402 @@
+/*
+  ╔═══════════════════════════════════════════════════════════╗
+  ║              NEON BREAKER — style.css                     ║
+  ║  CSS 파일의 역할: 웹페이지의 "디자인/스타일"을 담당       ║
+  ╚═══════════════════════════════════════════════════════════╝
+
+  CSS 기본 문법:
+  ┌──────────────────────────┐
+  │ 선택자 {                  │  ← 어떤 요소에 스타일을 줄지 지정
+  │     속성: 값;             │  ← 어떤 스타일을 줄지
+  │ }                        │
+  └──────────────────────────┘
+*/
+
+
+/* ════════════════════════════════════════════════════════
+   1. CSS 변수(Custom Properties) 정의
+   ════════════════════════════════════════════════════════
+   :root → 웹페이지의 최상위 요소(html과 동일)를 가리킴
+   여기서 변수를 선언하면 페이지 전체에서 사용 가능
+   var(--변수명) 으로 불러와서 사용
+*/
+:root {
+    /* ── 배경 컬러 팔레트 (레트로 사이버펑크: 남색→보라→분홍) ── */
+    --bg-base:   #07051a;                   /* 가장 어두운 남색 베이스 */
+    --bg-mid:    #1a0733;                   /* 중간 보라 */
+    --bg-edge:   #2a0a20;                   /* 테두리쪽 짙은 분홍-보라 */
+
+    /* ── 카드/컨테이너 배경 ── */
+    --card-bg: rgba(18, 8, 40, 0.55);      /* 반투명 짙은 보라 */
+    --border-color: rgba(200, 100, 255, 0.12); /* 연한 보라 테두리 */
+
+    /* ── 텍스트 ── */
+    --text-primary:   #f0e6ff;             /* 살짝 보라빛 흰색 */
+    --text-secondary: #a78bd4;             /* 중간 보라 */
+
+    /* ── 네온 포인트 컬러 ── */
+    --neon-purple: #b94fff;                /* 밝은 보라 */
+    --neon-pink:   #ff3fa4;                /* 밝은 분홍 */
+    --neon-orange: #ff6b00;                /* 네온 오렌지 (패들) */
+    --neon-blue:   #00cfff;                /* 사이버펑크 파란색 (공) */
+
+    /* ── 글로우(발광) 색상 ── */
+    --glow-purple: rgba(185, 79, 255, 0.45);
+    --glow-pink:   rgba(255, 63, 164, 0.35);
+    --glow-orange: rgba(255, 107, 0, 0.7);
+    --glow-blue:   rgba(0, 207, 255, 0.7);
+
+    /* ── 캔버스 배경 ── */
+    --canvas-bg:   #0b0520;                /* 진한 남-보라 */
+
+    /* ── 폰트 ── */
+    --font-cyber:  'Orbitron', sans-serif;
+    --font-normal: 'Rajdhani', sans-serif;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   2. 전체 초기화
+   ════════════════════════════════════════════════════════
+*/
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   3. body — 레트로 그라데이션 배경
+   ════════════════════════════════════════════════════════
+   어두운 남색 → 보라색 → 분홍색 방향으로 변하는 배경.
+   여러 레이어(linear + radial)를 겹쳐서 깊이감을 만듦.
+*/
+body {
+    /*
+      linear-gradient(각도, 색1 위치, 색2 위치, 색3 위치 …)
+      → 180deg = 위에서 아래 방향
+      어두운 남색(상단) → 짙은 보라(중간) → 어두운 분홍-보라(하단)
+    */
+    background-color: var(--bg-base);
+    background-image:
+        /* 왼쪽 위 보라빛 광원 */
+        radial-gradient(ellipse at 15% 20%,  rgba(130, 40, 255, 0.30) 0%, transparent 55%),
+        /* 오른쪽 아래 분홍빛 광원 */
+        radial-gradient(ellipse at 85% 80%,  rgba(255, 50, 140, 0.25) 0%, transparent 55%),
+        /* 가운데 상단 보라빛 */
+        radial-gradient(ellipse at 50%  5%,  rgba(160, 60, 255, 0.20) 0%, transparent 45%),
+        /* 기반 선형 그라데이션: 남색 → 보라 → 분홍-보라 */
+        linear-gradient(160deg, #07051a 0%, #160535 45%, #220a30 75%, #1a0520 100%);
+
+    color: var(--text-primary);
+    font-family: var(--font-normal);
+    min-height: 100vh;
+
+    /* Flexbox: 자식 요소(게임 컨테이너)를 화면 정 가운데에 배치 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   4. 게임 전체 컨테이너
+   ════════════════════════════════════════════════════════
+*/
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    background: var(--card-bg);
+
+    /*
+      backdrop-filter: blur → 뒤가 흐릿하게 보이는 "유리" 효과
+      -webkit- 접두어 → Safari 브라우저용 호환 코드
+    */
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+
+    /*
+      box-shadow를 여러 겹 쌓아서 빛이 퍼져나가는 느낌:
+      1층: 안쪽 테두리 보라 광선 (inset)
+      2층: 가까운 바깥 보라 글로우
+      3층: 중간 거리 분홍 글로우
+      4층: 멀리 퍼지는 보라 글로우
+      5층: 아래쪽 일반 검은 그림자
+    */
+    box-shadow:
+        inset 0 0 0 1px rgba(200, 100, 255, 0.18),
+        0 0 25px rgba(185, 79, 255, 0.30),
+        0 0 50px rgba(255, 63, 164, 0.18),
+        0 0 90px rgba(185, 79, 255, 0.12),
+        0 20px 50px rgba(0, 0, 0, 0.6);
+
+    max-width: 900px;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   5. 헤더 — 타이틀
+   ════════════════════════════════════════════════════════
+*/
+header {
+    text-align: center;
+}
+
+h1 {
+    font-family: var(--font-cyber);
+    font-size: 2.4rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: var(--text-primary);
+    /*
+      text-shadow를 여러 겹으로 쌓아 "네온 간판" 느낌을 만듦:
+      가까운 보라 글로우 + 넓게 퍼지는 보라 글로우
+    */
+    text-shadow:
+        0 0 8px  var(--glow-purple),
+        0 0 20px var(--glow-purple),
+        0 0 40px rgba(185, 79, 255, 0.25);
+}
+
+/*
+  .glow-text: 'BREAKER' 단어를 보라→분홍 그라데이션 + 네온 빛으로 강조
+  background-clip: text → 배경 그라데이션을 텍스트 모양으로 잘라 색상처럼 표시
+*/
+.glow-text {
+    /*
+      -webkit-background-clip: text 와 함께 사용해야 함 (크로스 브라우저)
+      linear-gradient → 보라에서 분홍으로 변하는 글자 색상
+    */
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: none; /* background-clip과 text-shadow는 함께 쓸 수 없으므로 필터로 대체 */
+    filter:
+        drop-shadow(0 0 6px  var(--glow-purple))
+        drop-shadow(0 0 14px var(--glow-pink));
+}
+
+.subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    letter-spacing: 3px;
+    margin-top: 6px;
+    font-weight: 700;
+    font-family: var(--font-cyber);
+    text-shadow: 0 0 8px var(--glow-purple);
+}
+
+
+/* ════════════════════════════════════════════════════════
+   6. 캔버스 래퍼 — 보라→분홍 네온 그라데이션 테두리
+   ════════════════════════════════════════════════════════
+*/
+.canvas-wrapper {
+    position: relative;
+    border-radius: 14px;
+    padding: 5px; /* 이 padding 영역에 그라데이션이 보여 테두리처럼 표시됨 */
+
+    /*
+      보라(135도 방향) → 분홍 → 보라 그라데이션 테두리
+      padding 5px 공간이 이 색으로 채워져 무지개 테두리처럼 보임
+    */
+    background: linear-gradient(135deg, #8b5cf6, #ec4899, #a855f7, #f43f8e);
+
+    /*
+      box-shadow를 여러 겹으로 → 테두리에서 밖으로 빛이 퍼져나가는 효과:
+      1겹: 보라 내부 글로우
+      2겹: 분홍 중간 글로우
+      3겹: 보라 멀리 퍼지는 글로우
+    */
+    box-shadow:
+        0 0 15px  rgba(139,  92, 246, 0.60),
+        0 0 35px  rgba(236,  72, 153, 0.40),
+        0 0 70px  rgba(139,  92, 246, 0.25),
+        0 0 110px rgba(236,  72, 153, 0.15);
+
+    /* CSS 애니메이션으로 테두리 빛이 살아 숨쉬는 느낌 */
+    animation: borderPulse 3s ease-in-out infinite;
+}
+
+/*
+  @keyframes: CSS 애니메이션의 시작(0%)과 끝(100%) 상태를 정의
+  borderPulse → 테두리의 box-shadow 밝기가 주기적으로 변함
+*/
+@keyframes borderPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 15px  rgba(139,  92, 246, 0.60),
+            0 0 35px  rgba(236,  72, 153, 0.40),
+            0 0 70px  rgba(139,  92, 246, 0.25),
+            0 0 110px rgba(236,  72, 153, 0.15);
+    }
+    50% {
+        box-shadow:
+            0 0 20px  rgba(139,  92, 246, 0.80),
+            0 0 50px  rgba(236,  72, 153, 0.60),
+            0 0 90px  rgba(139,  92, 246, 0.40),
+            0 0 140px rgba(236,  72, 153, 0.25);
+    }
+}
+
+/* 실제 캔버스 요소 스타일 */
+canvas {
+    display: block;
+    background-color: var(--canvas-bg);
+    border-radius: 10px 10px 0 0; /* 상단만 둥글게 해서 하단 상태바와 자연스럽게 연결 */
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+}
+
+
+/* ════════════════════════════════════════════════════════
+   7. 푸터 — 조작 안내
+   ════════════════════════════════════════════════════════
+*/
+footer {
+    width: 100%;
+}
+
+.controls-guide {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    font-weight: 500;
+    font-family: var(--font-normal);
+    text-shadow: 0 0 6px var(--glow-purple);
+}
+
+/*
+  .key: 키보드 키처럼 생긴 스타일의 인라인 박스
+*/
+.key {
+    background: rgba(185, 79, 255, 0.12);
+    border: 1px solid rgba(185, 79, 255, 0.35);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: var(--font-cyber);
+    color: var(--neon-purple);
+    font-size: 0.9rem;
+    display: inline-block;
+    box-shadow:
+        0 0 6px rgba(185, 79, 255, 0.30),
+        0 2px 4px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 0 8px var(--glow-purple);
+}
+
+/* ════════════════════════════════════════════════════════
+   8. 키 상태바 (Key Status Bar) 스타일
+   ════════════════════════════════════════════════════════
+*/
+.key-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(11, 5, 32, 0.85);
+    padding: 12px 20px;
+    border-top: 2px solid rgba(185, 79, 255, 0.25);
+    border-radius: 0 0 10px 10px; /* 하단 모서리만 둥글게 */
+    box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.6);
+    width: 800px; /* 캔버스 너비와 동일하게 설정 */
+    transition: border-color 0.3s ease;
+}
+
+.status-label {
+    font-family: var(--font-cyber);
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px rgba(185, 79, 255, 0.4);
+}
+
+.slots-container {
+    display: flex;
+    gap: 12px;
+}
+
+.key-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 5px 12px;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    opacity: 0.22; /* 미획득 시 반투명하고 차분한 상태 */
+    transform: scale(0.96);
+    position: relative;
+}
+
+/* 활성화 상태 (키 획득 시) */
+.key-slot.active {
+    opacity: 1;
+    transform: scale(1.02);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* 각 키 색상별 네온 조명과 그림자 정의 */
+.key-slot.red.active {
+    border-color: #E05A4E;
+    box-shadow: 0 0 14px rgba(224, 90, 78, 0.65), inset 0 0 6px rgba(224, 90, 78, 0.3);
+    color: #ff8b80;
+}
+.key-slot.orange.active {
+    border-color: #E8A33D;
+    box-shadow: 0 0 14px rgba(232, 163, 61, 0.65), inset 0 0 6px rgba(232, 163, 61, 0.3);
+    color: #ffcb80;
+}
+.key-slot.yellow.active {
+    border-color: #FFD966;
+    box-shadow: 0 0 14px rgba(255, 217, 102, 0.65), inset 0 0 6px rgba(255, 217, 102, 0.3);
+    color: #ffe699;
+}
+.key-slot.green.active {
+    border-color: #2E9E5B;
+    box-shadow: 0 0 14px rgba(46, 158, 91, 0.65), inset 0 0 6px rgba(46, 158, 91, 0.3);
+    color: #8be6ac;
+}
+.key-slot.blue.active {
+    border-color: #00AEEF;
+    box-shadow: 0 0 14px rgba(0, 174, 239, 0.65), inset 0 0 6px rgba(0, 174, 239, 0.3);
+    color: #80e2ff;
+}
+
+.slot-icon {
+    font-size: 1.05rem;
+    display: inline-block;
+    filter: grayscale(100%) brightness(50%);
+    transition: all 0.3s ease;
+}
+
+/* 활성화 시 열쇠 아이콘 고유 색상 및 점멸 펄스 애니메이션 */
+.key-slot.active .slot-icon {
+    filter: none;
+    animation: bounceKey 2s infinite ease-in-out;
+}
+
+.slot-count {
+    font-family: var(--font-cyber);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 14px;
+    text-align: center;
+}
+
+/* 키 획득 시 팝 효과 애니메이션 */
+@keyframes bounceKey {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-2px) rotate(10deg); }
+}
+

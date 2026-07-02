@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║          OM BREAKER — index.html                   ║
+  ║  HTML 파일의 역할: 웹페이지의 "뼈대(구조)"를 담당     ║
+  ║  → 어떤 요소가 어디에 있는지를 태그로 표현합니다      ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+
+<!-- DOCTYPE: 이 파일이 HTML5 표준을 따른다고 브라우저에 알려줌 -->
+<!DOCTYPE html>
+
+<!--
+  lang="ko" : 이 페이지의 언어가 한국어임을 선언
+  → 검색엔진, 스크린리더(시각장애인 보조도구) 등이 활용함
+-->
+<html lang="ko">
+
+<head>
+    <!--
+      ════════════════════════════════════════
+      <head> 구역: 브라우저에게 전달하는 "설정 정보"
+      실제 화면에는 보이지 않지만, 페이지 동작에 필수적
+      ════════════════════════════════════════
+    -->
+
+    <!--
+      charset="UTF-8"
+      문자 인코딩 방식 설정 → 한글이 깨지지 않도록 UTF-8 사용
+      UTF-8은 전 세계 대부분의 문자를 표현할 수 있는 방식
+    -->
+    <meta charset="UTF-8">
+
+    <!--
+      viewport 설정: 모바일 기기에서도 페이지가 올바른 크기로 보이도록 설정
+      width=device-width → 기기 화면 너비에 맞게
+      initial-scale=1.0  → 처음 화면 배율을 1배(기본)으로
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 브라우저 탭에 표시될 제목 -->
+    <title>OM Breaker</title>
+
+    <!--
+      ─── Google Fonts 불러오기 ─────────────────────────────
+      웹폰트: 인터넷에서 글꼴을 다운받아 사용하는 방식
+      preconnect: 구글 폰트 서버에 미리 연결해 로딩 속도를 높임
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!--
+      Orbitron  → 사이버/레트로 느낌의 영문 폰트 (게임 타이틀, 점수 등)
+      Rajdhani  → 미래적이고 깔끔한 영문 폰트 (설명 텍스트 등)
+      wght@400;700 → 400(일반), 700(굵게) 두 가지 두께를 가져옴
+    -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <!--
+      우리가 직접 만든 CSS 파일 연결
+      rel="stylesheet" → 이 파일이 스타일시트(디자인 파일)임을 명시
+    -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--
+      ════════════════════════════════════════
+      <body> 구역: 실제로 화면에 보이는 콘텐츠
+      ════════════════════════════════════════
+    -->
+
+    <!--
+      .game-container: 게임 전체를 감싸는 "외부 박스"
+      CSS에서 이 클래스에 스타일을 적용해 가운데 정렬, 배경, 테두리 처리
+    -->
+    <div class="game-container">
+
+        <!--
+          <header>: 페이지 상단 제목 영역
+          시맨틱 태그(의미 있는 태그) → HTML에서 '이 부분이 헤더입니다'를 명시적으로 표현
+        -->
+        <header>
+            <!--
+              <h1>: 페이지에서 가장 중요한 제목 (Heading 1)
+              SEO(검색엔진 최적화)를 위해 페이지당 h1은 하나만 사용
+            -->
+            <h1>OM <span class="glow-text">BREAKER</span></h1>
+            <!--
+              <span>: 인라인 요소 — 특정 단어에만 스타일을 적용할 때 사용
+              class="glow-text" → CSS에서 이 클래스에 네온 빛 효과를 정의해 둠
+            -->
+
+            <!-- 부제목: <p>는 문단(paragraph)을 나타내는 태그 -->
+            <p class="subtitle">FINAL - OM BREAKER ACTIVE</p>
+        </header>
+
+        <!--
+          .canvas-wrapper: 캔버스를 감싸는 박스
+          → 캔버스 바깥에 그라데이션 테두리와 그림자 효과를 주기 위한 래퍼(wrapper)
+          래퍼(wrapper) = 다른 요소를 "감싸는" 용도의 div
+        -->
+        <div class="canvas-wrapper">
+
+            <!--
+              <canvas>: HTML5에서 제공하는 "그림판" 요소
+              JavaScript로 이 캔버스 위에 도형, 텍스트, 애니메이션을 그릴 수 있음
+
+              id="gameCanvas"  → JavaScript에서 이 캔버스를 찾을 때 사용하는 이름표
+              width="800"      → 캔버스 가로 크기 (픽셀)
+              height="600"     → 캔버스 세로 크기 (픽셀)
+
+              ※ <canvas> 안의 내용은 구형 브라우저에서 표시되는 대체 텍스트
+                 (현대 브라우저는 무시하고 캔버스를 렌더링함)
+            -->
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+            <!-- 5색의 키 아이템 획득 현황을 보여주는 상태바 -->
+            <div class="key-status-bar">
+                <span class="status-label">KEY CORES</span>
+                <div class="slots-container">
+                    <div class="key-slot red" id="slot-red" title="Red Key Core">
+                        <span class="slot-icon">🔑</span>
+                        <span class="slot-count" id="count-red">0</span>
+                    </div>
+                    <div class="key-slot orange" id="slot-orange" title="Orange Key Core">
+                        <span class="slot-icon">🔑</span>
+                        <span class="slot-count" id="count-orange">0</span>
+                    </div>
+                    <div class="key-slot yellow" id="slot-yellow" title="Yellow Key Core">
+                        <span class="slot-icon">🔑</span>
+                        <span class="slot-count" id="count-yellow">0</span>
+                    </div>
+                    <div class="key-slot green" id="slot-green" title="Green Key Core">
+                        <span class="slot-icon">🔑</span>
+                        <span class="slot-count" id="count-green">0</span>
+                    </div>
+                    <div class="key-slot blue" id="slot-blue" title="Blue Key Core">
+                        <span class="slot-icon">🔑</span>
+                        <span class="slot-count" id="count-blue">0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!--
+          <footer>: 페이지 하단 영역 (시맨틱 태그)
+          조작 방법 안내를 표시하는 용도로 사용
+        -->
+        <footer>
+            <div class="controls-guide">
+                <!--
+                  <span class="key">: 키보드 키처럼 보이는 스타일을 적용하는 인라인 박스
+                  CSS에서 .key 클래스에 박스 모양 스타일을 정의해 둠
+                -->
+                <span class="key">◀</span> / <span class="key">▶</span>
+                또는 <span class="key">마우스 이동</span>으로 패들을 움직이세요
+            </div>
+        </footer>
+
+    </div><!-- /.game-container 닫힘 -->
+
+    <!--
+      <script src="game.js">: JavaScript 파일 불러오기
+
+      왜 <body> 맨 아래에 넣을까?
+      → 브라우저는 HTML을 위에서 아래로 순서대로 읽음
+      → script를 위에 두면 canvas 등의 요소가 아직 만들어지지 않은 상태에서
+        JavaScript가 실행되어 오류가 발생할 수 있음
+      → 맨 아래에 두면 HTML이 모두 준비된 후 스크립트가 실행되어 안전
+
+      ?v=9 → 캐시 무효화(cache busting) 트릭
+         브라우저는 같은 URL의 파일을 캐시(저장)해 두는데,
+         ?v=9처럼 버전 번호를 붙이면 "새 파일이다"라고 인식해 최신 파일을 불러옴
+    -->
+    <script src="game.js?v=12"></script>
+
+</body>
+</html>
