@@ -226,6 +226,10 @@ h1 {
 
     /* CSS 애니메이션으로 테두리 빛이 살아 숨쉬는 느낌 */
     animation: borderPulse 3s ease-in-out infinite;
+
+    /* 모바일 가로 너비 최적화: 캔버스 크기를 넘지 않고 화면 너비에 맞게 유연하게 축소 */
+    width: 100%;
+    max-width: 810px; 
 }
 
 /*
@@ -255,6 +259,9 @@ canvas {
     background-color: var(--canvas-bg);
     border-radius: 10px 10px 0 0; /* 상단만 둥글게 해서 하단 상태바와 자연스럽게 연결 */
     box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+    /* 추가된 부분: 모바일 화면을 넘어가지 않도록 유연한 너비 적용 */
+    max-width: 100%;
+    height: auto;
 }
 
 
@@ -297,6 +304,50 @@ footer {
    8. 키 상태바 (Key Status Bar) 스타일
    ════════════════════════════════════════════════════════
 */
+/* 모바일 제어 버튼 스타일링 */
+.mobile-controls {
+    display: none; /* 기본적으로 데스크톱에서는 안 보임 */
+    gap: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.neon-btn {
+    background: rgba(18, 8, 40, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: var(--text-primary) !important;
+    font-family: var(--font-cyber);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    outline: none;
+    -webkit-appearance: none; /* iOS 및 모바일 웹뷰 기본 버튼 스타일 무력화 */
+    appearance: none;
+}
+
+.pause-btn {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 8px rgba(255, 63, 164, 0.35);
+    text-shadow: 0 0 4px var(--neon-pink);
+}
+.pause-btn:active {
+    background: rgba(255, 63, 164, 0.25);
+    box-shadow: 0 0 15px var(--neon-pink);
+}
+
+.multi-btn {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 8px rgba(0, 207, 255, 0.35);
+    text-shadow: 0 0 4px var(--neon-blue);
+}
+.multi-btn:active {
+    background: rgba(0, 207, 255, 0.25);
+    box-shadow: 0 0 15px var(--neon-blue);
+}
+
 .key-status-bar {
     display: flex;
     align-items: center;
@@ -304,9 +355,12 @@ footer {
     background: rgba(11, 5, 32, 0.85);
     padding: 12px 20px;
     border-top: 2px solid rgba(185, 79, 255, 0.25);
-    border-radius: 0 0 10px 10px; /* 하단 모서리만 둥글게 */
+    border-radius: 0 0 10px 10px;
     box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.6);
-    width: 800px; /* 캔버스 너비와 동일하게 설정 */
+    
+    /* 기존 width: 800px; 를 아래로 변경 */
+    width: 100%; 
+    
     transition: border-color 0.3s ease;
 }
 
@@ -399,4 +453,37 @@ footer {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-2px) rotate(10deg); }
 }
-
+/* 모바일 화면 대응 (너비 850px 이하일 때 적용) */
+@media screen and (max-width: 850px) {
+    .game-container {
+        padding: 15px;   /* 외부 여백 축소 */
+        width: 95%;      /* 화면에 꽉 차게 */
+    }
+    .key-status-bar {
+        flex-direction: column; /* 모바일에서는 수직 배치로 정렬 */
+        gap: 12px;
+        padding: 12px 10px;
+    }
+    .mobile-controls {
+        display: flex; /* 모바일 전용 버튼 활성화 */
+    }
+    .status-label {
+        display: none !important; /* 모바일에서 KEY CORES 텍스트는 확실하게 숨김 */
+    }
+    .slots-container {
+        width: 100%;
+        justify-content: space-around; /* 슬롯들을 고르게 나열 */
+        gap: 4px;
+    }
+    .key-slot {
+        padding: 4px 8px; /* 슬롯 패딩 축소 */
+        gap: 5px;
+        font-size: 0.85rem;
+    }
+    .slot-icon {
+        font-size: 0.95rem;
+    }
+    h1 {
+        font-size: 1.8rem;  /* 모바일에서 타이틀 크기 축소 */
+    }
+}

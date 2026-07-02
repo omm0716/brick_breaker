@@ -60,7 +60,7 @@
       우리가 직접 만든 CSS 파일 연결
       rel="stylesheet" → 이 파일이 스타일시트(디자인 파일)임을 명시
     -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 
 <body>
@@ -117,6 +117,11 @@
 
             <!-- 5색의 키 아이템 획득 현황을 보여주는 상태바 -->
             <div class="key-status-bar">
+                <!-- 모바일 가상 터치 컨트롤 버튼 (CSS 미디어 쿼리로 모바일만 표시) -->
+                <div class="mobile-controls">
+                    <button id="btn-pause" class="neon-btn pause-btn" title="일시정지/재개">⏸ PAUSE</button>
+                    <button id="btn-multi" class="neon-btn multi-btn" title="멀티볼 스폰">⚡ MULTI</button>
+                </div>
                 <span class="status-label">KEY CORES</span>
                 <div class="slots-container">
                     <div class="key-slot red" id="slot-red" title="Red Key Core">
@@ -174,7 +179,7 @@
          브라우저는 같은 URL의 파일을 캐시(저장)해 두는데,
          ?v=9처럼 버전 번호를 붙이면 "새 파일이다"라고 인식해 최신 파일을 불러옴
     -->
-    <script src="game.js?v=12"></script>
+    <script src="game.js?v=14"></script>
 
 </body>
 </html>

@@ -367,6 +367,13 @@ function startGame() {
     keysCollected = { red: 0, orange: 0, yellow: 0, green: 0, blue: 0 };
     updateKeyStatusBar();
 
+    // 모바일 일시정지 가상버튼 상태 초기화
+    const btnPause = document.getElementById("btn-pause");
+    if (btnPause) {
+        btnPause.textContent = "⏸ PAUSE";
+        btnPause.classList.remove("active");
+    }
+
     initStage();
     gameState = 'playing'; // 상태를 '게임 중'으로 전환
 }
@@ -459,8 +466,16 @@ document.addEventListener("keydown", (e) => {
     if (e.key === " " && (gameState === 'gameover' || gameState === 'won')) resetGame();
 
     // ESC: 게임 중에 누르면 일시정지, 일시정지 중에 누르면 재개
-    if ((e.key === "Escape" || e.key === "Esc") && gameState === 'playing') gameState = 'paused';
-    else if ((e.key === "Escape" || e.key === "Esc") && gameState === 'paused') gameState = 'playing';
+    if ((e.key === "Escape" || e.key === "Esc") && gameState === 'playing') {
+        gameState = 'paused';
+        const btnPause = document.getElementById("btn-pause");
+        if (btnPause) btnPause.textContent = "▶ RESUME";
+    }
+    else if ((e.key === "Escape" || e.key === "Esc") && gameState === 'paused') {
+        gameState = 'playing';
+        const btnPause = document.getElementById("btn-pause");
+        if (btnPause) btnPause.textContent = "⏸ PAUSE";
+    }
 
     // F키: 추가 공 발사
     if ((e.key === "f" || e.key === "F") && gameState === 'playing') {
@@ -481,22 +496,91 @@ document.addEventListener("keyup", (e) => {
   "mousemove" → 마우스가 움직일 때 발생
   게임 중일 때만 패들을 마우스에 맞춰 이동
 */
+// [수정] 마우스 이동 보정: 화면이 CSS로 줄어들었을 때 패들이 마우스 위치를 정확히 따라가도록 비율(scaleX) 적용
 canvas.addEventListener("mousemove", (e) => {
-    if (gameState !== 'playing') return; // 게임 중이 아니면 무시 (return = 함수 종료)
+    if (gameState !== 'playing') return;
 
-    /*
-      canvas.getBoundingClientRect()
-      → 캔버스 요소가 화면상 어느 위치에 있는지 사각형 정보를 반환
-      e.clientX → 화면 기준 마우스 X 좌표
-      e.clientX - rect.left → 캔버스 기준 마우스 X 좌표로 변환
-    */
     const rect = canvas.getBoundingClientRect();
-    paddle.x = e.clientX - rect.left - paddle.width / 2; // 패들 중앙이 마우스에 맞도록
+    const scaleX = canvas.width / rect.width; // 실제 캔버스 크기(800)와 화면에 보이는 크기의 비율
+    
+    paddle.x = (e.clientX - rect.left) * scaleX - paddle.width / 2; 
     clampPaddle();
 });
+// [추가] 모바일 터치 이벤트: 손가락으로 패들을 움직일 수 있도록 추가
+canvas.addEventListener("touchmove", (e) => {
+    if (gameState !== 'playing') return;
+    
+    e.preventDefault(); // 터치 시 화면이 스크롤되는 현상 방지
+    
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const touch = e.touches[0]; // 첫 번째 손가락의 위치
+    
+    paddle.x = (touch.clientX - rect.left) * scaleX - paddle.width / 2;
+    clampPaddle();
+}, { passive: false }); // preventDefault()를 사용하기 위해 passive를 false로 설정
 
-// 캔버스 클릭: 게임 종료 화면에서 재시작
+// ── 모바일 터치 시 전체 화면 스크롤링 및 흔들림 방지
+canvas.addEventListener("touchstart", (e) => {
+    if (gameState === 'playing') {
+        e.preventDefault();
+    }
+}, { passive: false });
+
+canvas.addEventListener("touchend", (e) => {
+    if (gameState === 'playing') {
+        e.preventDefault();
+    }
+}, { passive: false });
+
+// ── 모바일 가상 터치 제어 버튼 리스너 바인딩 함수
+function bindMobileControls() {
+    const btnPause = document.getElementById("btn-pause");
+    const btnMulti = document.getElementById("btn-multi");
+
+    if (btnPause) {
+        const togglePause = (e) => {
+            e.preventDefault();
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                btnPause.textContent = "▶ RESUME";
+                btnPause.classList.add("active");
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                btnPause.textContent = "⏸ PAUSE";
+                btnPause.classList.remove("active");
+            }
+        };
+        btnPause.addEventListener("click", togglePause);
+        btnPause.addEventListener("touchend", togglePause);
+    }
+
+    if (btnMulti) {
+        const triggerMulti = (e) => {
+            e.preventDefault();
+            if (gameState === 'playing') {
+                spawnExtraBall();
+                if (navigator.vibrate) navigator.vibrate(20); // 햅틱 진동 피드백
+            }
+        };
+        btnMulti.addEventListener("click", triggerMulti);
+        btnMulti.addEventListener("touchend", triggerMulti);
+    }
+}
+
+// readyState 상황에 맞추어 지연 또는 즉시 바인딩 수행
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindMobileControls);
+} else {
+    bindMobileControls();
+}
+
+
+
+
+// [수정] 캔버스 클릭 이벤트: 시작 화면에서도 클릭/터치로 시작할 수 있도록 변경
 canvas.addEventListener("click", () => {
+    if (gameState === 'start') startGame(); // 시작 화면에서 터치하면 시작
     if (gameState === 'gameover' || gameState === 'won') resetGame();
 });
 
